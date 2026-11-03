@@ -260,7 +260,10 @@ def validate_fields(obj, behaviors=True, raise_on_errors=False):
     fields = get_schema_fields(obj=obj, behaviors=True)
     errors = []
     for (field_name, field) in fields:
-        field = field.bind(obj)
+        try:
+            field = field.bind(obj)
+        except Exception:
+            continue
         value = getattr(obj, field_name)
         # accept None for most of fields if required=False
         if value is None and not field.required and not (isinstance(field, (Bool,))):

@@ -71,14 +71,13 @@ def xhtmlContentIsEmpty(xhtmlContent, tagWithAttributeIsNotEmpty=True):
     be considered not empty."""
 
     # first check if xhtmlContent is not simply None or so
-    if six.PY3:
-        isStr = isinstance(xhtmlContent, str) or isinstance(xhtmlContent, type(None))
-    else:
-        isStr = isinstance(xhtmlContent, bytes) or isinstance(xhtmlContent, type(None))
+    isStr = isinstance(xhtmlContent, (str, bytes)) or isinstance(xhtmlContent, type(None))
     if isStr and (not xhtmlContent or not xhtmlContent.strip()):
         return True
 
     if isStr:
+        if isinstance(xhtmlContent, bytes):
+            xhtmlContent = xhtmlContent.decode('utf-8', errors='replace')
         xhtmlContent = "<special_tag>%s</special_tag>" % xhtmlContent
         tree = lxml.html.fromstring(safe_unicode(xhtmlContent))
     else:
@@ -563,6 +562,8 @@ def storeImagesLocally(
 
         filename = imageObj.getId()
         if HAS_PLONE_6_AND_MORE:
+            if not imageObj.image:
+                return None, None
             data = imageObj.image.data
         else:
             # In Plone4 python 2.x : imageObj is <ATImage at /plone/dot.gif>
@@ -683,7 +684,7 @@ def storeImagesLocally(
             if handled:
                 if replace_not_found_image:
                     filename = "imageNotFound.jpg"
-                    f = open(os.path.join(os.path.dirname(__file__), filename), "r")
+                    f = open(os.path.join(os.path.dirname(__file__), filename), "rb")
                     data = f.read()
                     f.close()
                 else:
