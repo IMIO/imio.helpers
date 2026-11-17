@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 
+from imio.helpers import has_distribution
 from imio.helpers.content import add_file
 from imio.helpers.testing import IntegrationTestCase
 from imio.helpers.utils import get_nbf_md5
@@ -41,3 +42,7 @@ class TestUtils(IntegrationTestCase):
         expected = hashlib.md5(data).hexdigest()
         self.assertEqual(get_nbf_md5(NamedBlobFile(data=data, filename=u"file.txt")), expected)
         self.assertEqual(get_nbf_md5(NamedFile(data=data, filename=u"file.txt")), expected)
+
+    def test_has_distribution(self):
+        self.assertTrue(has_distribution("plone.api"))
+        self.assertFalse(has_distribution("imio.unknown.package"))
