@@ -24,6 +24,8 @@ Changelog
   [chris-adam]
 - Replaced the import-time `pkg_resources` checks by `importlib.metadata` (`has_distribution`), `pkg_resources` is gone with setuptools 82+.
   [chris-adam]
+- Used pkgutil-style namespace packages, so PEP 420 packages of the same namespace are not hidden.
+  [chris-adam]
 
 1.3.19 (2026-11-16)
 -------------------
