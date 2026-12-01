@@ -30,6 +30,11 @@ function jq() {
 }
 jq.fn = {};
 jq.ajaxTransport = function() {};
+jq.extend = function() {
+  var args = Array.prototype.slice.call(arguments);
+  if (args[0] === true) { args.shift(); }
+  return Object.assign.apply(null, args);
+};
 globalThis.$ = jq;
 globalThis.window = globalThis;
 globalThis.location = {search: ''};
