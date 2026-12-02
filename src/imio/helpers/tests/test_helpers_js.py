@@ -34,7 +34,7 @@ globalThis.$ = jq;
 globalThis.window = globalThis;
 globalThis.location = {search: ''};
 globalThis.document = {};
-globalThis.__patternslib_registry = {'plone-modal': function() { modals += 1; }};
+globalThis.__patternslib_registry = {'plone-modal': {init: function() { modals += 1; }}};
 vm.runInThisContext(fs.readFileSync(process.argv[1], 'utf8'));
 console.log(JSON.stringify({filterByName: typeof filterByName, modals: modals}));
 """

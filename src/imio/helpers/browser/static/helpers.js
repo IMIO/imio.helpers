@@ -92,9 +92,10 @@ function infoOverlays(tag=null) {
             subtype: 'ajax',
             closeselector: '[name="form.buttons.cancel"]',
         });
-    } else if (window.__patternslib_registry) {  // Plone 6: pat-plone-modal
+    } else if (window.__patternslib_registry && window.__patternslib_registry['plone-modal']) {  // Plone 6
+        // __patternslib_registry maps names to patterns: init parses the options and skips initialized links
         links.each(function() {
-            new window.__patternslib_registry['plone-modal'](this);
+            window.__patternslib_registry['plone-modal'].init($(this));
         });
     }
 }
