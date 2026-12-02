@@ -8,6 +8,8 @@ Changelog
   [chris-adam]
 - Avoided a wrong "Could not update" error in `load_type_from_package` when the xml only edits existing actions.
   [sgeulette]
+- Added `utils.get_nbf_md5` to get the md5 of a named file content, read by chunks for a blob (PARAF-503).
+  [sgeulette]
 
 1.3.19 (2026-11-16)
 -------------------

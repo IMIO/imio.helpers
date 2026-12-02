@@ -7,6 +7,7 @@ from plone.namedfile.file import NamedBlobImage
 from plone.rfc822.interfaces import IPrimaryFieldInfo
 from zope.interface import Invalid
 
+import hashlib
 import json
 
 
@@ -45,3 +46,21 @@ def is_pdf(obj):
     file_field_name = IPrimaryFieldInfo(obj).fieldname
     file_obj = getattr(obj, file_field_name)
     return file_obj.contentType == 'application/pdf'
+
+
+def get_nbf_md5(nbf):
+    """Return the md5 hex digest of a named file content, read by chunks for a blob.
+
+    :param nbf: NamedBlobFile or NamedFile
+    :return: the md5 hex digest, None when there is no file or it is empty
+    """
+    if nbf is None or not nbf.getSize():
+        return None
+    md5 = hashlib.md5()
+    if not hasattr(nbf, "open"):  # NamedFile, not stored in a blob
+        md5.update(nbf.data)
+        return md5.hexdigest()
+    with nbf.open() as fil:
+        for chunk in iter(lambda: fil.read(1 << 20), b""):  # 1 Mo
+            md5.update(chunk)
+    return md5.hexdigest()

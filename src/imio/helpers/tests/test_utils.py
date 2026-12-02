@@ -3,12 +3,16 @@
 
 from imio.helpers.content import add_file
 from imio.helpers.testing import IntegrationTestCase
+from imio.helpers.utils import get_nbf_md5
 from imio.helpers.utils import is_pdf
 from imio.helpers.utils import is_valid_json
 from plone import api
+from plone.namedfile.file import NamedBlobFile
+from plone.namedfile.file import NamedFile
 from Products.CMFPlone.utils import safe_unicode
 from zope.interface import Invalid
 
+import hashlib
 import os
 
 
@@ -28,3 +32,12 @@ class TestUtils(IntegrationTestCase):
         self.assertFalse(is_pdf(obj))
         add_file(obj, filepath=os.path.join(current_dir, "file.pdf"))
         self.assertTrue(is_pdf(obj))
+
+    def test_get_nbf_md5(self):
+        self.assertIsNone(get_nbf_md5(None))
+        self.assertIsNone(get_nbf_md5(NamedBlobFile(data=b"", filename=u"empty.txt")))
+        # more than one chunk of 1 MB
+        data = b"0123456789" * 200000
+        expected = hashlib.md5(data).hexdigest()
+        self.assertEqual(get_nbf_md5(NamedBlobFile(data=data, filename=u"file.txt")), expected)
+        self.assertEqual(get_nbf_md5(NamedFile(data=data, filename=u"file.txt")), expected)
