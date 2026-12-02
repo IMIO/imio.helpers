@@ -2,6 +2,7 @@
 from imio import helpers
 
 import os
+import pkgutil
 import shutil
 import subprocess
 import sys
@@ -20,5 +21,7 @@ class TestNamespace(unittest.TestCase):
         open(os.path.join(tmp, "imio", "pep420_sibling.py"), "w").close()
         if sys.version_info[0] < 3:  # Python 2 has no PEP 420: its portions need an __init__
             open(os.path.join(tmp, "imio", "__init__.py"), "w").close()
-        code = "import sys; sys.path[:0] = [%r, %r]; import imio.pep420_sibling" % (src, tmp)
+        # -S skips the site-packages .pth files; a Python 2 virtualenv then lacks the stdlib of pkgutil
+        stdlib = os.path.dirname(pkgutil.__file__)
+        code = "import sys; sys.path[:0] = [%r, %r]; sys.path.append(%r); import imio.pep420_sibling" % (src, tmp, stdlib)
         subprocess.check_call([sys.executable, "-S", "-c", code])
