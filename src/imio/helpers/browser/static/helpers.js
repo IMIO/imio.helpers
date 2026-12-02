@@ -92,11 +92,17 @@ function infoOverlays(tag=null) {
             subtype: 'ajax',
             closeselector: '[name="form.buttons.cancel"]',
         });
-    } else if (window.__patternslib_registry && window.__patternslib_registry['plone-modal']) {  // Plone 6
-        // __patternslib_registry maps names to patterns: init parses the options and skips initialized links
-        links.each(function() {
-            window.__patternslib_registry['plone-modal'].init($(this));
-        });
+    } else {  // Plone 6
+        // the Patternslib scan initializes the links when plone-modal isn't registered yet (page load)
+        // the info views render a bare body, without #content: show it all, as prepOverlay did
+        links.addClass('pat-plone-modal').not('[data-pat-plone-modal]').attr('data-pat-plone-modal', '{"content": ""}');
+        var modal = window.__patternslib_registry && window.__patternslib_registry['plone-modal'];
+        if (modal) {
+            // init parses the options and skips the links already initialized
+            links.each(function() {
+                modal.init($(this));
+            });
+        }
     }
 }
 // function that will expand a collapsible if asked thru request parameter
