@@ -86,10 +86,24 @@ function toggleDetails(id, toggle_parent_active=true, parent_tag=null, load_view
 
 // function that will configure a simple overlay that may be closed whenever clicking outside
 function infoOverlays(tag=null) {
-    $('a.link-overlay-info', tag).prepOverlay({
-    subtype: 'ajax',
-    closeselector: '[name="form.buttons.cancel"]',
-});
+    var links = $('a.link-overlay-info', tag);
+    if ($.fn.prepOverlay) {  // Plone 4
+        links.prepOverlay({
+            subtype: 'ajax',
+            closeselector: '[name="form.buttons.cancel"]',
+        });
+    } else {  // Plone 6
+        // the Patternslib scan initializes the links when plone-modal isn't registered yet (page load)
+        // the info views render a bare body, without #content: show it all, as prepOverlay did
+        links.addClass('pat-plone-modal').not('[data-pat-plone-modal]').attr('data-pat-plone-modal', '{"content": ""}');
+        var modal = window.__patternslib_registry && window.__patternslib_registry['plone-modal'];
+        if (modal) {
+            // init parses the options and skips the links already initialized
+            links.each(function() {
+                modal.init($(this));
+            });
+        }
+    }
 }
 // function that will expand a collapsible if asked thru request parameter
 function expandCollapsible() {
@@ -273,8 +287,8 @@ function temp_disable_link(tag) {
     }, 2000);
 }
 
-// override quickupload _addSelection to select elements in correct order
-qq.FileUploader.prototype._addSelection = function(files) {
+// override quickupload _addSelection to select elements in correct order (collective.quickupload, Plone 4)
+if (typeof qq !== 'undefined') qq.FileUploader.prototype._addSelection = function(files) {
         var valid = true;
         for (var i = 0; i < files.length; i++){
             if (!this._validateFile(files[i])){
