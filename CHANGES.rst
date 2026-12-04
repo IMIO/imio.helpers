@@ -1,7 +1,7 @@
 Changelog
 =========
 
-1.3.20 (unreleased)
+1.3.20 (2026-12-04)
 -------------------
 
 - Added `form_target` on `BaseRenderFancyTree` to set the fancytree form `target` (DMS-1243).
