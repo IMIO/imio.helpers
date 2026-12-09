@@ -240,27 +240,32 @@ def get_current_user_id(request=None):
     return user_id
 
 
+def _plone_groups_user_id(user_id=None, user=None):
+    """Return the id of the user get_plone_groups_for_user computes and caches the groups for."""
+    # use user.getId() and not user.id because when user is a PloneUser instance
+    # it does not have a "id" and returns "acl_users" which break the invalidation
+    return user and user.getId() or user_id or get_current_user_id(getRequest())
+
+
 def get_plone_groups_for_user_cachekey(method, user_id=None, user=None, the_objects=False):
     """cachekey method for self.get_plone_groups_for_user."""
     date = get_cachekey_volatile("_users_groups_value")
-    return (
-        date,
-        # use user.getId() and not user.id because when user is a PloneUser instance
-        # it does not have a "id" and returns "acl_users" which break the invalidation
-        user and user.getId() or user_id or get_current_user_id(getRequest()),
-        the_objects,
-    )
+    return date, _plone_groups_user_id(user_id, user), the_objects
 
 
 @ram.cache(get_plone_groups_for_user_cachekey)
 def get_plone_groups_for_user(user_id=None, user=None, the_objects=False):
     """Just return user.getGroups but cached.
+    Groups are computed for the user id of the cachekey, not for the user of the
+    security manager: it may be another user (anonymous, api.env.adopt_user, ...)
+    whose groups would then be cached for the user id of the cachekey.
     This method is tested in
     Products.PloneMeeting.tests.testToolPloneMeeting.test_pm_Get_plone_groups_for_user."""
-    if api.user.is_anonymous():
+    user_id = _plone_groups_user_id(user_id, user)
+    if user_id is None:
         return []
-    if user is None:
-        user = user_id and api.user.get(user_id) or api.user.get_current()
+    if user is None or user.getId() != user_id:
+        user = api.user.get(user_id)
     if not hasattr(user, "getGroups"):
         return []
     if the_objects:
