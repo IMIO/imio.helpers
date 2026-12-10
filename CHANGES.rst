@@ -1,7 +1,7 @@
 Changelog
 =========
 
-1.3.21 (unreleased)
+1.3.21 (2026-12-10)
 -------------------
 
 - `cache.get_plone_groups_for_user`: groups are computed for the user id of the cachekey
