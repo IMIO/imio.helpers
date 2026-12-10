@@ -4,7 +4,11 @@ Changelog
 1.3.21 (unreleased)
 -------------------
 
-- Nothing changed yet.
+- `cache.get_plone_groups_for_user`: groups are computed for the user id of the cachekey
+  (`user`, `user_id` or `REQUEST["AUTHENTICATED_USER"]`) and no more for the user of the
+  security manager.  When it was anonymous or another user (`api.env.adopt_user`),
+  `[]` or the groups of that other user were cached for the user id of the cachekey.
+  [gbastien]
 
 
 1.3.20 (2026-12-04)
