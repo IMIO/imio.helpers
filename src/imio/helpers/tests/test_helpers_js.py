@@ -43,11 +43,29 @@ vm.runInThisContext(fs.readFileSync(process.argv[1], 'utf8'));
 console.log(JSON.stringify({filterByName: typeof filterByName, modals: modals, classes: classes}));
 """
 
+# filter labels on a search term, reading innerText is an error as it recomputes the layout for each element
+FILTER_RUNNER = (
+    RUNNER.rsplit("console.log", 1)[0]
+    + """
+var options = JSON.parse(process.argv[2]).map(function(label) {
+  return {
+    textContent: label,
+    get innerText() { throw new Error('innerText is slow, use textContent'); },
+    style: {display: 'block'},
+  };
+});
+document.querySelectorAll = function(selector) { return selector === 'span.option' ? options : []; };
+filterByName({target: {value: process.argv[3]}});
+console.log(JSON.stringify(options.map(function(option) { return option.style.display; })));
+"""
+)
+
 
 @unittest.skipIf(which("node") is None, "node is required")
 class TestHelpersJS(unittest.TestCase):
-    def run_helpers_js(self, *args):
-        output = subprocess.check_output(["node", "-e", RUNNER, HELPERS_JS] + list(args))
+    def run_helpers_js(self, *args, **kwargs):
+        runner = kwargs.get("runner", RUNNER)
+        output = subprocess.check_output(["node", "-e", runner, HELPERS_JS] + list(args))
         return json.loads(output.decode("utf-8"))
 
     def test_helpers_js_plone6(self):
@@ -59,3 +77,18 @@ class TestHelpersJS(unittest.TestCase):
             self.run_helpers_js("registered"),
             {"filterByName": "function", "modals": 1, "classes": ["pat-plone-modal"]},
         )
+
+    def test_filterByName(self):
+        labels = json.dumps(["\n  Budget 2026\n ", "Rue  du\n Moulin", "Budget / Rue"])
+
+        def displays(term):
+            return self.run_helpers_js(labels, term, runner=FILTER_RUNNER)
+
+        self.assertEqual(displays("budget"), ["block", "none", "block"])
+        # case and surrounding spaces of the search term are ignored
+        self.assertEqual(displays(" BUDGET "), ["block", "none", "block"])
+        # whitespaces of the label are collapsed, as they are on screen
+        self.assertEqual(displays("rue du moulin"), ["none", "block", "none"])
+        self.assertEqual(displays("unknown"), ["none", "none", "none"])
+        # everything is displayed when there is no search term
+        self.assertEqual(displays(""), ["block", "block", "block"])

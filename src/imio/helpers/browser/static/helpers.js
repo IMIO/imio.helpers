@@ -306,13 +306,11 @@ if (typeof qq !== 'undefined') qq.FileUploader.prototype._addSelection = functio
 // function that will filter displayed elements from a text input
 function filterByName(event, selector="span.option") {
   const searchTerm = event.target.value.trim().toLowerCase();
-  const checkboxes = document.querySelectorAll(selector);
 
-  checkboxes.forEach(function(checkbox) {
-    checkbox.style.display = 'block';
-
-    if (!checkbox.innerText.toLowerCase().includes(searchTerm)) {
-      checkbox.style.display = 'none';
-    }
+  document.querySelectorAll(selector).forEach(function(option) {
+    // textContent and not innerText, that recomputes the layout after each display change,
+    // whitespaces are collapsed as they are on screen
+    const text = option.textContent.replace(/\s+/g, ' ').toLowerCase();
+    option.style.display = text.includes(searchTerm) ? 'block' : 'none';
   });
 }

@@ -4,7 +4,9 @@ Changelog
 1.3.22 (unreleased)
 -------------------
 
-- Nothing changed yet.
+- `helpers.js` `filterByName`: use `textContent` instead of `innerText`, that recomputed the layout
+  for each element and made the filter very slow with several hundreds of checkboxes.
+  [gbastien]
 
 
 1.3.21 (2026-12-10)
