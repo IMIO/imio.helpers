@@ -4,6 +4,7 @@ from imio.helpers import HAS_PLONE_6_AND_MORE
 from imio.helpers.testing import IntegrationTestCase
 from unittest import TestLoader
 from unittest import TestSuite
+from zExceptions import BadRequest
 from ZPublisher.tests.testHTTPRequest import HTTPRequestTests
 
 import html
@@ -25,7 +26,8 @@ class TestConverters(IntegrationTestCase, HTTPRequestTests):
     def test_imiohelpers_json_converter_wrong_format(self):
         # missing " after value1
         inputs = (("data:json", '{"key1": "value1, "key2": "value2"}'),)
-        with self.assertRaises(ValueError) as cm:
+        # Zope 6.4+ (Plone 6.2.4+) turns converter errors into a BadRequest
+        with self.assertRaises((ValueError, BadRequest)) as cm:
             self._processInputs(inputs)
         error_message = 'Invalid json \'{"key1": "value1, "key2": "value2"}\''
         if HAS_PLONE_6_AND_MORE:
